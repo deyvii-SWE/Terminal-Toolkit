@@ -172,17 +172,3 @@ class Interface:
         self._show_graph(
             self._create_graph(word_list)
         )
-
-if __name__ == "__main__":
-    interface = Interface()
-
-    word_list4 = {
-        "GoGoNext": 15,
-        "Rocket League": 85,
-        "Dinner": 54,
-        "Tacos Night": 23,
-        "Coffee": 5,
-        "Shopping": 125,
-    }
-
-    interface.display_graph(word_list4)
