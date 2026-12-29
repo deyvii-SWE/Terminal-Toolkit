@@ -91,3 +91,98 @@ class Interface:
 
         self._row(self._build_controls(view_only, delete_enabled))
         self._border()
+
+    def _get_top_value(self, word_list):
+        biggest = max(
+            word_list[item] if word_list[item] > 10 else 10
+            for item in word_list
+        )
+
+        return (biggest + 2) // 3 * 3
+
+    def _create_side_numbers(self, n, top, height, top_label_size):
+        label = f"R${top/(height/n):.2f}-" if n % 5 == 0 else ""
+        return f"{label:<{top_label_size + 1}}|"
+
+    def _create_bars(self, height, top, top_label_size, word_list, padding):
+        rows = []
+
+        for i in range(height, 0, -1):
+            row = self._create_side_numbers(
+                i, top, height, top_label_size
+            )
+
+            for item in word_list:
+                width = len(item) + padding
+                bar_height = round(word_list[item] / top * height)
+                bar = "||" if bar_height >= i else ""
+                bar = f"{bar:^{width}}"
+                row += f"{bar:^{width}}"
+
+            rows.append(row)
+
+        return rows
+
+    def _create_labels(self, top_label_size, word_list, padding):
+        phrase = " "*(top_label_size+2)
+
+        for item in word_list:
+            width = len(item) + padding
+            phrase += f"{item:^{width}}"
+
+        return phrase
+
+    def _create_bottom(self, top_label_size, padding, word_list):
+        total_width = sum(len(item) + padding for item in word_list)
+        return " "*(top_label_size+1) + "+" + "-" * total_width + "+"
+
+    def _create_graph(self, word_list):
+        graph = []
+
+        height = 15
+        padding = 4
+        top = self._get_top_value(word_list)
+
+        top_label = f"R${top:.2f}-"
+        top_label_size = len(top_label)
+
+        graph.append(
+            " "*(top_label_size+1) + "+"
+        )
+
+        graph.extend(
+            self._create_bars(height, top, top_label_size, word_list, padding)
+        )
+
+        graph.append(
+            self._create_bottom(top_label_size, padding, word_list)
+        )
+
+        graph.append(
+            self._create_labels(top_label_size, word_list, padding)
+        )
+
+        return graph
+
+    def _show_graph(self, graph):
+        for line in graph:
+            print(line)
+
+    def display_graph(self, word_list):
+        self._show_graph(
+            self._create_graph(word_list)
+        )
+
+if __name__ == "__main__":
+    interface = Interface()
+
+    word_list4 = {
+        "GoGoNext": 15,
+        "Rocket League": 85,
+        "Dinner": 54,
+        "Tacos Night": 23,
+        "Coffee": 5,
+        "Shopping": 125,
+    }
+
+    interface.display_graph(word_list4)
