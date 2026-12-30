@@ -1,5 +1,4 @@
 from textwrap import wrap
-from Utils import divide_into_pages
 
 class Interface:
     def __init__(self, size=44):
