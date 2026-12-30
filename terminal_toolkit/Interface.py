@@ -1,15 +1,19 @@
 from textwrap import wrap
+from Utils import divide_into_pages
 
 class Interface:
     def __init__(self, size=44):
         self.interface_size = size
 
-    def _border(self, extra = 0):
-        print("+" + "-" * (self.interface_size + extra) + "+")
+    def _border(self, padding = 0, alt_size = 0):
+        phrase_padding = "" if padding == 0 else " "*padding
+        width = self.interface_size if alt_size == 0 else alt_size
+        print(phrase_padding + "+" + "-" * width + "+")
 
-    def _row(self, text="", extra=0, align="^"):
-        width = self.interface_size + extra - 2
-        print(f"| {text:{align}{width}} |")
+    def _row(self, text = "", align = "^", padding = 0, alt_size = 0):
+        phrase_padding = "" if padding == 0 else " "*padding
+        width = self.interface_size - 2 if alt_size <= 0 else alt_size - 2
+        print(phrase_padding + f"| {text:{align}{width}} |")
 
     def _title_block(self, title, extra=0):
         self._border(extra)
@@ -92,24 +96,24 @@ class Interface:
         self._row(self._build_controls(view_only, delete_enabled))
         self._border()
 
-    def _get_top_value(self, word_list):
+    def _get_top_value(self, page):
         biggest = max(
-            word_list[item] if word_list[item] > 10 else 10
-            for item in word_list
+            page[item] if page[item] > 10 else 10
+            for item in page
         )
 
         return (biggest + 2) // 3 * 3
 
-    def _create_side_numbers(self, n, top, height, top_label_size):
-        label = f"R${top/(height/n):.2f}-" if n % 5 == 0 else ""
+    def _create_side_numbers(self, n, top, height, top_label_size, prefix):
+        label = f"{prefix}{top/(height/n):.2f}-" if n % 5 == 0 else ""
         return f"{label:<{top_label_size + 1}}|"
 
-    def _create_bars(self, height, top, top_label_size, word_list, padding):
+    def _create_bars(self, height, top, top_label_size, word_list, padding, prefix):
         rows = []
 
         for i in range(height, 0, -1):
             row = self._create_side_numbers(
-                i, top, height, top_label_size
+                i, top, height, top_label_size, prefix
             )
 
             for item in word_list:
@@ -123,8 +127,8 @@ class Interface:
 
         return rows
 
-    def _create_labels(self, top_label_size, word_list, padding):
-        phrase = " "*(top_label_size+2)
+    def _create_labels(self, top_label_size, word_list, padding, ignore_side_number_size = False):
+        phrase = " "*(top_label_size+2) if not ignore_side_number_size else ""
 
         for item in word_list:
             width = len(item) + padding
@@ -136,14 +140,14 @@ class Interface:
         total_width = sum(len(item) + padding for item in word_list)
         return " "*(top_label_size+1) + "+" + "-" * total_width + "+"
 
-    def _create_graph(self, word_list):
+    def _create_graph(self, page, prefix):
         graph = []
 
         height = 15
         padding = 4
-        top = self._get_top_value(word_list)
+        top = self._get_top_value(page)
 
-        top_label = f"R${top:.2f}-"
+        top_label = f"{prefix}{top:.2f}-"
         top_label_size = len(top_label)
 
         graph.append(
@@ -151,15 +155,15 @@ class Interface:
         )
 
         graph.extend(
-            self._create_bars(height, top, top_label_size, word_list, padding)
+            self._create_bars(height, top, top_label_size, page, padding, prefix)
         )
 
         graph.append(
-            self._create_bottom(top_label_size, padding, word_list)
+            self._create_bottom(top_label_size, padding, page)
         )
 
         graph.append(
-            self._create_labels(top_label_size, word_list, padding)
+            self._create_labels(top_label_size, page, padding)
         )
 
         return graph
@@ -168,7 +172,38 @@ class Interface:
         for line in graph:
             print(line)
 
-    def display_graph(self, word_list):
-        self._show_graph(
-            self._create_graph(word_list)
+    def _show_graph_menu(self, pages, prefix, actual, max_page, view_only = False, delete_enabled = True):
+        biggest = self._get_top_value(pages[actual])
+        biggest = len(f"{prefix}{biggest:.2f}- ")
+
+        controls = self._build_controls(view_only, delete_enabled)
+        previous_label, actual_label, next_label = self.get_page_navigation(actual, max_page-1)
+
+        menu = f"{previous_label} | {controls} | {next_label}"
+
+        self._border(
+            padding=biggest,
+            alt_size=len(menu)+2
         )
+
+        self._row(
+            text=menu,
+            padding=biggest,
+            alt_size=len(menu)
+        )
+
+        self._border(
+            padding=biggest,
+            alt_size=len(menu)+2
+        )
+
+    def display_graph(self, pages, actual, prefix = ""):
+        self._show_graph(
+            self._create_graph(pages[actual], prefix)
+        )
+
+        print()
+
+        self._show_graph_menu(pages, prefix, actual, len(pages), actual)
+
+        
