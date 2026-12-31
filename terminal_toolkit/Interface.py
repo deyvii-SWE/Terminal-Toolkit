@@ -22,12 +22,12 @@ class Interface:
     def display_head_interface(self, title, alt_size = 0):
         self._title_block(title, alt_size)
 
-    def display_option_menu(self, options, title, sub_title = "", alt_size = 0):
+    def display_option_menu(self, options, title, subtitle = "", alt_size = 0):
         self._title_block(title=title, alt_size=alt_size)
 
         # in case that we have an title
-        if sub_title:
-            self._row(text=sub_title, alt_size=alt_size)
+        if subtitle:
+            self._row(text=subtitle, alt_size=alt_size)
             self._border(alt_size=alt_size)
 
         self._row(alt_size=alt_size)
@@ -37,7 +37,7 @@ class Interface:
             self._row(text=option, alt_size=alt_size, align="<")
         
         self._row(alt_size=alt_size)
-        self._border(alt_size)
+        self._border(alt_size=alt_size)
         print()
 
     def display_message(self, text, title = None, pause = True):
