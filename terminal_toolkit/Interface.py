@@ -14,13 +14,13 @@ class Interface:
         width = self.interface_size - 2 if alt_size <= 0 else alt_size - 2
         print(phrase_padding + f"| {text:{align}{width}} |")
 
-    def _title_block(self, title, extra=0):
-        self._border(extra)
-        self._row(title, extra)
-        self._border(extra)
+    def _title_block(self, title, alt_size=0):
+        self._border(alt_size=alt_size)
+        self._row(text=title, alt_size=alt_size)
+        self._border(alt_size=alt_size)
 
-    def display_head_interface(self, title, increase_size_by = 0):
-        self._title_block(title, increase_size_by)
+    def display_head_interface(self, title, alt_size = 0):
+        self._title_block(title, alt_size)
 
     def display_option_menu(self, options, title, sub_title = "", increase_size_by = 0):
         self._title_block(title, increase_size_by)
