@@ -31,6 +31,24 @@ This project is continuously evolving as I develop new projects and identify mor
 
 # How to use
 
+## Documentation Contents
+
+- [Installation](#installation)
+- [Utility Functions](#functions)
+  - [`space()`](#space)
+  - [`get_option()`](#get_option)
+  - [`divide_into_pages_dict()`](#divide_into_pages_dict)
+- [Interface Methods](#interface-functions)
+  - [Getting Started](#getting-started)
+  - [`display_head_interface()`](#display_head_interface)
+  - [`display_option_menu()`](#display_option_menu)
+  - [`display_message()`](#display_message)
+  - [`display_page_interface()`](#display_page_interface)
+  - [Recommended Setup for `display_page_interface()`](#recommended-setup-for-display_page_interface)
+  - [`display_graph()`](#display_graph)
+
+---
+
 # Installation
 
 To install Terminal Toolkit, run the following command:
@@ -83,9 +101,9 @@ Once your virtual environment is active, install Terminal Toolkit using the inst
 
 ## `space()`
 
-The `space()` function prints empty lines in the terminal.
+The `space()` function prints blank lines in the terminal.
 
-You can specify how many empty lines you want by passing an integer as an argument. The default value is `40`.
+You can choose how many blank lines to print by passing an integer as an argument. The default is `40`.
 
 **Example:**
 
@@ -99,17 +117,17 @@ space(10)    # Prints 10 empty lines
 
 ## `get_option()`
 
-The `get_option()` function simplifies terminal input by handling input validation and common exceptions.
+The `get_option()` function simplifies terminal input by validating the user's input and handling common exceptions.
 
-It provides several optional parameters, allowing you to customize its behavior and adapt it to different projects.
+It provides several optional parameters that allow you to customize its behavior for different use cases. It is also used in the [recommended setup for `display_page_interface()`](#recommended-setup-for-display_page_interface).
 
 ### Parameters
 
 #### `max_option`
 
-Defines the maximum allowed option. The default value is `2`.
+Sets the highest value the user is allowed to enter. The default is `2`.
 
-For example, if you want the user to choose between options `1` and `4`, setting `max_option=4` prevents them from selecting a value greater than `4`.
+For example, if the valid options range from `1` to `4`, setting `max_option=4` prevents the user from entering a value greater than `4`.
 
 If the input exceeds the allowed maximum, the function raises a `ValueError`.
 
@@ -122,9 +140,9 @@ except ValueError:
 
 #### `min_option`
 
-Defines the minimum allowed option. The default value is `0`.
+Sets the lowest value the user is allowed to enter. The default is `0`.
 
-Just like `max_option`, this parameter validates the lower boundary of the input.
+Like `max_option`, this parameter validates one of the input boundaries.
 
 For example, setting `min_option=1` prevents the user from entering a value below `1`.
 
@@ -142,7 +160,7 @@ except ValueError:
 
 #### `text`
 
-Customizes the text displayed before the input field.
+Customizes the prompt displayed before the input field.
 
 By default, the function displays:
 
@@ -150,7 +168,7 @@ By default, the function displays:
  +- Option:
 ```
 
-You can change `Option` to any text that better describes the expected input.
+You can replace `Option` with text that better describes the value the user is expected to enter.
 
 ```python
 try:
@@ -173,9 +191,9 @@ The resulting input prompt will look like this:
 
 Allows the function to return `None` when the user submits an empty input.
 
-By default, this parameter is set to `False`, meaning an empty input raises a `ValueError`.
+The default is `False`, which means that submitting an empty input raises a `ValueError`.
 
-This can be useful when implementing menus where pressing Enter without entering a value should allow the user to return or cancel an operation.
+This can be useful in menus where pressing Enter without entering a value should let the user return to the previous menu or cancel an operation.
 
 ```python
 try:
@@ -204,17 +222,15 @@ except ValueError:
 
 ## `divide_into_pages_dict()`
 
-The `divide_into_pages()` function is a helper used by other functions within the interface class.
+The `divide_into_pages_dict()` function is a helper that divides a dictionary (`dict`) into smaller dictionaries, allowing its contents to be displayed across multiple pages.
 
-It takes a dictionary (`dict`) and divides it into smaller dictionaries, allowing its contents to be displayed across multiple pages. This is particularly useful when implementing terminal-based pagination systems.
+This is particularly useful when building terminal-based pagination systems. The function preserves the original order of the dictionary items.
 
 ### Parameters
 
 #### `_dict`
 
-The dictionary you want to divide into pages.
-
-The function preserves the original order of the dictionary items.
+The dictionary you want to divide into pages. The function preserves the original order of its items.
 
 **Example:**
 
@@ -230,7 +246,7 @@ the_dict = {
     "LightBill": 5,
 }
 
-pages = divide_into_pages(the_dict)
+pages = divide_into_pages_dict(the_dict)
 ```
 
 **Result:**
@@ -254,9 +270,9 @@ pages = divide_into_pages(the_dict)
 
 #### `page_size`
 
-Defines the maximum number of items each page can contain.
+Sets the maximum number of items each page can contain.
 
-The default value is `6`, but you can change it to any other positive integer to customize the number of items per page.
+The default is `6`. You can provide another positive integer to change the number of items per page.
 
 **Example:**
 
@@ -285,22 +301,22 @@ pages = divide_into_pages(the_dict, 4)
 
 ### Summary
 
-| Parameter | Description |
-|---|---|
-| `_dict` | Dictionary containing the items to be divided. |
-| `page_size` | Maximum number of items per page. Default: `6`. |
+| Parameter | Default | Description |
+|---|---|---|
+| `_dict` | Required | Dictionary whose items will be divided into pages. |
+| `page_size` | `6` | Maximum number of items allowed on each page. |
 
 **Returns:** A list of dictionaries (`list[dict]`), where each dictionary represents a page and contains up to `page_size` items.
 
 # Interface Functions
 
-The `Interface` class provides a collection of functions designed to make terminal applications more visually appealing, organized, and easier to read.
+The `Interface` class provides methods that make terminal applications more visually appealing, organized, and easier to read.
 
-These functions allow you to create formatted titles, option menus, and message blocks without having to manually build their layouts every time.
+These methods let you create formatted title blocks, option menus, and message blocks without having to build each layout manually.
 
 ## Getting Started
 
-Since `Interface` is a class, you need to create an instance before using its methods.
+Because `Interface` is a class, you must create an instance before using its methods.
 
 ```python
 from terminal_toolkit import Interface
@@ -310,9 +326,9 @@ interface = Interface()
 
 ### Interface Size
 
-When creating an instance, you can customize the default interface width using the `size` parameter.
+When creating an instance, you can customize the default interface width with the `size` parameter.
 
-The default value is `44`. This setting affects the width of the interface elements displayed by the class.
+The default is `44`. This value determines the width used by the class's interface elements unless a method-level override is provided.
 
 ```python
 interface = Interface(size=75)
@@ -320,19 +336,25 @@ interface = Interface(size=75)
 
 You can also override this default width in individual methods using the `alt_size` parameter.
 
+**Parameter summary**
+
+| Parameter | Default | Description |
+|---|---|---|
+| `size` | `44` | Default width used by the `Interface` instance. |
+
 ---
 
 ## `display_head_interface()`
 
 Displays a formatted title block in the terminal.
 
-It provides two parameters to customize its appearance: `title` and `alt_size`.
+You can customize its appearance with the `title` and `alt_size` parameters.
 
 ### Parameters
 
 #### `title`
 
-Defines the text displayed inside the title block.
+Sets the text displayed inside the title block.
 
 **Example:**
 
@@ -352,15 +374,20 @@ interface.display_head_interface(
 +--------------------------------------------+
 ```
 
+### Summary
+
+| Parameter | Default | Description |
+|---|---|---|
+| `title` | Required | Text displayed inside the title block. |
+| `alt_size` | Instance `size` | Overrides the default interface width for this display. |
+
 #### `alt_size`
 
-Overrides the default interface width for this specific display.
+Overrides the default interface width for this method call.
 
-By default, the method uses the `size` defined when the `Interface` instance was created.
+If `alt_size` is not provided, the method uses the `size` set when the `Interface` instance was created.
 
-You can use `alt_size` when you need a different width for a particular interface element.
-
-Keep in mind that setting the width too small may affect the layout and cause the text to overflow or break the formatting.
+Use `alt_size` when a particular interface element needs a different width. Keep in mind that a width that is too small may cause text to overflow or disrupt the layout.
 
 **Example:**
 
@@ -383,25 +410,25 @@ interface.display_head_interface(
 
 ---
 
+---
+
 ## `display_option_menu()`
 
 Displays a formatted menu containing multiple options.
 
-This method is particularly useful when building terminal applications that require navigation through different menus or actions.
+This method is useful when building terminal applications that let users navigate between menus or actions.
 
 ### Parameters
 
 #### `options`
 
-A list containing the options you want to display.
-
-Each item in the list represents an option in the menu.
+A list containing the options to display. Each item in the list represents one menu option.
 
 #### `title`
 
-**Required.** Defines the main title displayed at the top of the menu.
+**Required.** Sets the main title displayed at the top of the menu.
 
-You can use this parameter to display your application name or help users identify which application or section they are currently accessing.
+Use it to display your application's name or help users identify the section they are currently viewing.
 
 **Example:**
 
@@ -438,7 +465,7 @@ interface.display_option_menu(
 
 Displays a secondary title below the main title.
 
-This is useful when you want to display your application name using `title` and the current menu or section using `subtitle`.
+For example, you can use `title` for your application's name and `subtitle` for the current menu or section.
 
 **Example:**
 
@@ -452,9 +479,7 @@ interface.display_option_menu(
 
 #### `alt_size`
 
-Overrides the default interface width for this specific menu.
-
-The method uses the default `size` from the `Interface` instance unless another value is provided.
+Overrides the default interface width for this menu. If no value is provided, the method uses the `size` set on the `Interface` instance.
 
 **Example:**
 
@@ -475,21 +500,20 @@ interface.display_option_menu(
 | `title` | Yes | Main title displayed above the menu. |
 | `subtitle` | No | Optional secondary title. |
 | `alt_size` | No | Overrides the default interface width. |
+
 ---
 
 ## `display_message()`
 
 Displays formatted text inside an interface block.
 
-Unlike `display_head_interface()`, which is designed for short titles, this method is intended for longer messages.
-
-It automatically handles text formatting and line wrapping to fit the available interface width.
+Unlike [`display_head_interface()`](#display_head_interface), which is intended for short titles, this method is designed for longer messages. It automatically formats the text and wraps lines to fit the available interface width.
 
 ### Parameters
 
 #### `text`
 
-The message you want to display.
+The message you want the interface to display.
 
 **Example:**
 
@@ -511,7 +535,7 @@ interface.display_message(
 +--------------------------------------------+
 ```
 
-If the message is too long to fit on a single line, the method automatically divides it into multiple lines.
+If the message is too long to fit on one line, the method automatically wraps it across multiple lines.
 
 **Example:**
 
@@ -544,7 +568,7 @@ interface.display_message(
 
 Adds a title to the message block.
 
-This parameter makes the method more flexible, allowing you to use it for different purposes, such as:
+This makes the method more flexible. For example, you can use the title to:
 
 - Displaying your application name.
 - Showing notifications or warnings.
@@ -580,19 +604,27 @@ interface.display_message(
 |                                            |
 +--------------------------------------------+
 ```
+
+### Summary
+
+| Parameter | Default | Description |
+|---|---|---|
+| `text` | Required | Message displayed inside the interface block. |
+| `title` | `None` (optional) | Optional title displayed above the message. |
+
 ## `display_page_interface()`
 
-The `display_page_interface()` method provides a terminal-based pagination system.
+The `display_page_interface()` method provides a pagination interface for terminal applications.
 
-It works similarly to `display_option_menu()`, but is designed to handle a larger number of options or display data across multiple pages.
+It is similar to [`display_option_menu()`](#display_option_menu), but is designed to handle larger lists or display data across multiple pages.
 
-Besides displaying the contents of a page, it also provides navigation controls, allowing users to move between pages, select items, or simply browse the available information.
+In addition to displaying the current page, it provides navigation controls that let users move between pages, select items, or browse the available information.
 
 ### Parameters
 
 #### `title`
 
-Defines the title displayed at the top of the page interface.
+Sets the title displayed at the top of the page interface.
 
 **Example:**
 
@@ -621,13 +653,11 @@ interface.display_page_interface(
 
 #### `actual_page`
 
-Defines the current page number.
+Sets the index of the currently displayed page.
 
-The method uses this value to determine which page is currently being displayed and whether navigation to a previous or next page is available.
+The method uses this value to determine which page is displayed and whether navigation to the previous or next page is available. The default is `0`.
 
-The default value is `0`.
-
-To display the navigation controls correctly, you should also provide the `max_page` parameter.
+For the navigation controls to work correctly, you should also provide the `max_page` parameter.
 
 **Example:**
 
@@ -659,11 +689,9 @@ interface.display_page_interface(
 
 #### `max_page`
 
-Defines the maximum available page number.
+Sets the index of the last available page.
 
-This parameter is used to determine whether the current page is the last one.
-
-When `actual_page` reaches `max_page`, the next-page navigation is no longer displayed.
+The method uses this value to determine whether the current page is the last page. When `actual_page` reaches `max_page`, the next-page navigation control is no longer displayed.
 
 **Example:**
 
@@ -694,11 +722,9 @@ interface.display_page_interface(
 
 #### `page`
 
-This is the main parameter responsible for displaying the contents of the current page.
+Contains the items to display on the current page. It must be a list.
 
-It receives a list containing the items you want to display.
-
-By default, its value is `None`, meaning the interface will display `EMPTY...` when no page contents are provided.
+The default value is `None`. If no page contents are provided, the interface displays `EMPTY...`.
 
 **Example:**
 
@@ -740,11 +766,9 @@ interface.display_page_interface(
 
 #### `view_only`
 
-Disables the selection functionality when set to `True`.
+When set to `True`, disables item selection. This lets you use the pagination interface to display information without allowing users to select items.
 
-This allows you to use the pagination system strictly for displaying information, without allowing the user to select items.
-
-The default value is `False`.
+The default is `False`.
 
 **Example:**
 
@@ -787,11 +811,9 @@ interface.display_page_interface(
 
 #### `delete_enabled`
 
-Enables the delete functionality, providing an additional option to delete items from the displayed page.
+Enables the option to delete items from the displayed page.
 
-The default value is `False`.
-
-When enabled, the interface displays the delete command (`D`) in the navigation controls.
+The default is `False`. When enabled, the interface displays the delete command (`D`) in the navigation controls.
 
 **Example:**
 
@@ -839,7 +861,7 @@ interface.display_page_interface(
 |---|---|---|
 | `title` | Required | Title displayed at the top of the interface. |
 | `actual_page` | `0` | Current page number. |
-| `max_page` | Not specified | Maximum available page number. |
+| `max_page` | `None` | Maximum available page number. |
 | `page` | `None` | List containing the items displayed on the current page. |
 | `view_only` | `False` | Disables item selection. |
 | `delete_enabled` | `False` | Enables the delete option. |
@@ -849,7 +871,7 @@ The `display_page_interface()` function is responsible for displaying the page n
 
 To make it work, you need to build a small navigation system around it. You can implement this however you prefer, but here's the approach I recommend:
 
-The example below demonstrates how to:
+The example below uses [`divide_into_pages_list()`](#divide_into_pages_list) to split the list and [`get_option()`](#get_option) to validate item selections. It demonstrates how to:
 - Divide a list into multiple pages.
 - Navigate between pages.
 - Select an item from the current page.
@@ -1063,25 +1085,21 @@ This separation allows you to customize the navigation logic according to your n
 
 ## `display_graph()`
 
-The `display_graph()` function works similarly to `display_page_interface()`, but instead of displaying a simple list of items, it displays a graph representing their values.
+The `display_graph()` method works similarly to [`display_page_interface()`](#display_page_interface), but displays a graph instead of a simple list.
 
 Each item must have a name and a numerical value, stored as a key-value pair in a dictionary.
 
-The navigation system used by this function is more optimized than the one used by `display_page_interface()`. Here, you only need to pass `pages` and `actual` as required parameters.
+Its pagination controls are handled internally, so you only need to provide `pages` and `actual` as the required parameters.
 
-The optional parameters are `prefix`, `view_only`, and `delete_enabled`.
+The optional parameters are `prefix`, `view_only`, and `delete_enabled`. The `view_only` and `delete_enabled` parameters work the same way as they do in [`display_page_interface()`](#display_page_interface), so their behavior is not explained again here.
 
-The `view_only` and `delete_enabled` parameters work exactly as they do in `display_page_interface()`, so we won't cover them again here.
-
-Their default values are:
+Their defaults are:
 - `view_only=False`
 - `delete_enabled=True`
 
 ### `pages`
 
-If you already have a dictionary containing item names and their corresponding numerical values, that's all you need!
-
-You can use the `divide_into_pages_dict(_dict)` function to automatically divide your dictionary into pages.
+Pass a list of dictionaries created from your data. If you already have a dictionary containing item names and their numerical values, you can use [`divide_into_pages_dict()`](#divide_into_pages_dict) to divide it into pages automatically.
 
 Here's an example:
 
@@ -1139,9 +1157,7 @@ interface.display_graph(
 
 #### `actual`
 
-Defines the current page index.
-
-The function uses this value to determine which page should be displayed and whether navigation to the previous or next page is available.
+Sets the index of the page to display. The method uses this value to determine which page is currently displayed and whether navigation to the previous or next page is available.
 
 **Example:**
 
@@ -1199,9 +1215,9 @@ interface.display_graph(
 
 ### `prefix`
 
-The graph displays numerical values along its vertical axis. You can customize these values by adding a prefix.
+The graph displays numerical values along its vertical axis. You can add a prefix to these values to provide additional context.
 
-This is particularly useful when displaying currencies, such as Brazilian Real (`R$`) or British Pound (`£`).
+This is particularly useful for currencies, such as the Brazilian real (`R$`) or the British pound (`£`).
 
 Here's an example using the British Pound:
 
@@ -1257,3 +1273,14 @@ interface.display_graph(
          | 0 <- (prev) | (X) EXIT | (S) SELECT | (D) DELETE |  |
          +-----------------------------------------------------+
 ```
+
+
+### Summary
+
+| Parameter | Default | Description |
+|---|---|---|
+| `pages` | Required | Paginated dictionary data to display as a graph. |
+| `actual` | Required | Index of the page to display. |
+| `prefix` | `""` (empty string) | Optional prefix displayed before the vertical-axis values. |
+| `view_only` | `False` | Disables item selection. |
+| `delete_enabled` | `True` | Enables the delete option. |
