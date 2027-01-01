@@ -171,7 +171,7 @@ class Interface:
         for line in graph:
             print(line)
 
-    def _show_graph_menu(self, pages, prefix, actual, max_page, view_only = False, delete_enabled = True):
+    def _show_graph_menu(self, pages, prefix, actual, max_page, view_only, delete_enabled):
         biggest = self._get_top_value(pages[actual])
         biggest = len(f"{prefix}{biggest:.2f}- ")
 
@@ -196,9 +196,9 @@ class Interface:
             alt_size=len(menu)+2
         )
 
-    def display_graph(self, pages, actual, prefix = ""):
+    def display_graph(self, pages, actual, prefix = "", view_only = False, delete_enabled = True):
         self._show_graph(
-            self._create_graph(pages[actual], prefix)
+            self._create_graph(pages[actual], prefix, view_only, delete_enabled)
         )
 
         print()
