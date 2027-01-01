@@ -843,4 +843,220 @@ interface.display_page_interface(
 | `page` | `None` | List containing the items displayed on the current page. |
 | `view_only` | `False` | Disables item selection. |
 | `delete_enabled` | `False` | Enables the delete option. |
+### Recommended Setup for `display_page_interface()`
 
+The `display_page_interface()` function is responsible for displaying the page navigation interface and the list of items. However, it does not handle the navigation logic itself.
+
+To make it work, you need to build a small navigation system around it. You can implement this however you prefer, but here's the approach I recommend:
+
+The example below demonstrates how to:
+- Divide a list into multiple pages.
+- Navigate between pages.
+- Select an item from the current page.
+- Delete an item from the current page.
+- Handle invalid inputs.
+
+```python
+from terminal_toolkit import Interface, space, get_option, divide_into_pages_list
+
+interface = Interface()
+
+_list = [
+    "Car",
+    "House",
+    "Appartament",
+    "Building",
+    "Airplane",
+    "Tree",
+    "Dig",
+    "Earth",
+    "Dirt",
+    "Black Hole",
+    "White Hole",
+    "fisic",
+    "Happy Face",
+    ":D",
+    ">:C"
+] # List to be paginated
+
+actual = 0 # This sets the current page
+pages = divide_into_pages_list(_list, 10) # Dividing the list into pages (10 items per page)
+
+while True: # Page navigation loop
+    space() # From utils
+    interface.display_page_interface(
+        title="How to use",
+        actual_page=actual, # Use the actual variable to keep track of the current page
+        max_page=len(pages)-1, # Subtract one because indexing starts at 0. For example, if there are 4 pages, the last page index will be 3
+        page=pages[actual], # Get the current page using the actual variable
+        view_only=False, # Allows you to select an item from the list
+        delete_enabled=True # Allows you to delete an item from the list
+    )
+
+    try:
+        option = str(input(" +- Option: ")) # We don't use get_option from utils here because we need a string input
+    except ValueError: # If something goes wrong, a ValueError exception will be raised
+        interface.display_message(text="Invalid input!!") # You can display any message you want here
+        continue # Go back to the beginning of the loop
+
+    match option:
+        case "prev": # Go to the previous page
+            actual -= 1 if actual > 0 else 0 # Decrease the current page by one if it is greater than 0
+        case "x": # Exit
+            break # Exit the loop
+        case "s": # Select (you can implement this however you need)
+            try:
+                option = get_option(max_option=len(pages[actual]), text="Item") # From utils
+            except ValueError:
+                interface.display_message("Invalid Item!!")
+                continue
+
+            print(f" Here's your option: {pages[actual][option]}")
+            input("...")
+        case "d": # Delete
+            try:
+                option = get_option(max_option=len(pages[actual]), text="Item") # From utils
+            except ValueError:
+                interface.display_message("Invalid Item!!")
+                continue
+
+            pages[actual].remove(pages[actual][option])
+        case "next": # Go to the next page
+            actual += 1 if actual < len(pages) - 1 else 0
+        case _: # Default case (invalid option)
+            interface.display_message("Invalid input!!!") # Handles invalid inputs that pass through the first try block
+            continue
+```
+
+Here's what the interface looks like in different situations:
+
+**1. Default view**
+
+The first page is displayed, showing the first 10 items in the list. The navigation controls indicate that you can move to the next page.
+
+```
++--------------------------------------------+
+|                 How to use                 |
++--------------------------------------------+
+|                                            |
+| 0. Car                                     |
+| 1. House                                   |
+| 2. Appartament                             |
+| 3. Building                                |
+| 4. Airplane                                |
+| 5. Tree                                    |
+| 6. Dig                                     |
+| 7. Earth                                   |
+| 8. Dirt                                    |
+| 9. Black Hole                              |
+|                                            |
++--------------------------------------------+
+|                     0          (next) -> 1 |
+|     (X) EXIT | (S) SELECT | (D) DELETE     |
++--------------------------------------------+
+```
+
+**2. Navigating to the next page**
+
+When you enter `next`, the interface displays the next set of items. The previous page navigation option also becomes available.
+
+```
++--------------------------------------------+
+|                 How to use                 |
++--------------------------------------------+
+|                                            |
+| 0. White Hole                              |
+| 1. fisic                                   |
+| 2. Happy Face                              |
+| 3. :D                                      |
+| 4. >:C                                     |
+|                                            |
++--------------------------------------------+
+| 0 <- (prev)         1                      |
+|     (X) EXIT | (S) SELECT | (D) DELETE     |
++--------------------------------------------+
+```
+
+**3. Selecting an item**
+
+When you enter `s`, the program asks you to choose an item by its index. In this example, selecting `9` returns `Black Hole`.
+
+```
++--------------------------------------------+
+|                 How to use                 |
++--------------------------------------------+
+|                                            |
+| 0. Car                                     |
+| 1. House                                   |
+| 2. Appartament                             |
+| 3. Building                                |
+| 4. Airplane                                |
+| 5. Tree                                    |
+| 6. Dig                                     |
+| 7. Earth                                   |
+| 8. Dirt                                    |
+| 9. Black Hole                              |
+|                                            |
++--------------------------------------------+
+|                     0          (next) -> 1 |
+|     (X) EXIT | (S) SELECT | (D) DELETE     |
++--------------------------------------------+
+ +- Option: s 
+ +- Item: 9
+ Here's your option: Black Hole
+...
+
+```
+
+**4. Deleting an item**
+
+When you enter `d`, the program asks you to choose an item to delete. In this example, selecting `8` removes `Dirt` from the list.
+
+```
++--------------------------------------------+
+|                 How to use                 |
++--------------------------------------------+
+|                                            |
+| 0. Car                                     |
+| 1. House                                   |
+| 2. Appartament                             |
+| 3. Building                                |
+| 4. Airplane                                |
+| 5. Tree                                    |
+| 6. Dig                                     |
+| 7. Earth                                   |
+| 8. Dirt                                    |
+| 9. Black Hole                              |
+|                                            |
++--------------------------------------------+
+|                     0          (next) -> 1 |
+|     (X) EXIT | (S) SELECT | (D) DELETE     |
++--------------------------------------------+
+ +- Option: d
+ +- Item: 8
+
+ AFTER
+
++--------------------------------------------+
+|                 How to use                 |
++--------------------------------------------+
+|                                            |
+| 0. Car                                     |
+| 1. House                                   |
+| 2. Appartament                             |
+| 3. Building                                |
+| 4. Airplane                                |
+| 5. Tree                                    |
+| 6. Dig                                     |
+| 7. Earth                                   |
+| 8. Black Hole                              |
+|                                            |
++--------------------------------------------+
+|                     0          (next) -> 1 |
+|     (X) EXIT | (S) SELECT | (D) DELETE     |
++--------------------------------------------+
+```
+
+As you can see, `display_page_interface()` handles the visual representation, while the surrounding code is responsible for handling user input and managing the list.
+
+This separation allows you to customize the navigation logic according to your needs while keeping the interface itself reusable.
