@@ -198,11 +198,11 @@ class Interface:
 
     def display_graph(self, pages, actual, prefix = "", view_only = False, delete_enabled = True):
         self._show_graph(
-            self._create_graph(pages[actual], prefix, view_only, delete_enabled)
+            self._create_graph(pages[actual], prefix)
         )
 
         print()
 
-        self._show_graph_menu(pages, prefix, actual, len(pages), actual)
+        self._show_graph_menu(pages=pages, prefix=prefix, actual=actual, max_page=len(pages), view_only=view_only, delete_enabled=delete_enabled)
 
         
