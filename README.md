@@ -580,27 +580,33 @@ interface.display_message(
 |                                            |
 +--------------------------------------------+
 ```
+## `display_page_interface()`
 
-## `display_page_interface() guide undone`
+The `display_page_interface()` method provides a terminal-based pagination system.
 
-Here's the first page navigation system from the package, it will work like a option menu but for a big amount of options, or you can use it just to show datas! I
-will explain about every parameter and after i will show how i recommend to build it!
+It works similarly to `display_option_menu()`, but is designed to handle a larger number of options or display data across multiple pages.
 
-### `title`
+Besides displaying the contents of a page, it also provides navigation controls, allowing users to move between pages, select items, or simply browse the available information.
 
-It will set the title from the page navigation, here you can see how:
+### Parameters
+
+#### `title`
+
+Defines the title displayed at the top of the page interface.
+
+**Example:**
 
 ```python
 interface = Interface()
 
 interface.display_page_interface(
-  title="My Title"
+    title="My Title"
 )
 ```
 
-Result:
+**Result:**
 
-```
+```text
 +--------------------------------------------+
 |                  My Title                  |
 +--------------------------------------------+
@@ -613,6 +619,228 @@ Result:
 +--------------------------------------------+
 ```
 
-### `actual_page`
+#### `actual_page`
 
-The `actual_page` parameter is where you gonna pass the actual page, with it the function can calc if it have 
+Defines the current page number.
+
+The method uses this value to determine which page is currently being displayed and whether navigation to a previous or next page is available.
+
+The default value is `0`.
+
+To display the navigation controls correctly, you should also provide the `max_page` parameter.
+
+**Example:**
+
+```python
+interface = Interface()
+
+interface.display_page_interface(
+    title="My Title",
+    actual_page=1,
+    max_page=2
+)
+```
+
+**Result:**
+
+```text
++--------------------------------------------+
+|                  My Title                  |
++--------------------------------------------+
+|                                            |
+|                  EMPTY...                  |
+|                                            |
++--------------------------------------------+
+| 0 <- (prev)         1          (next) -> 2 |
+|           (X) EXIT | (S) SELECT            |
++--------------------------------------------+
+>>>
+```
+
+#### `max_page`
+
+Defines the maximum available page number.
+
+This parameter is used to determine whether the current page is the last one.
+
+When `actual_page` reaches `max_page`, the next-page navigation is no longer displayed.
+
+**Example:**
+
+```python
+interface = Interface()
+
+interface.display_page_interface(
+    title="My Title",
+    actual_page=2,
+    max_page=2
+)
+```
+
+**Result:**
+
+```text
++--------------------------------------------+
+|                  My Title                  |
++--------------------------------------------+
+|                                            |
+|                  EMPTY...                  |
+|                                            |
++--------------------------------------------+
+| 1 <- (prev)         2                      |
+|           (X) EXIT | (S) SELECT            |
++--------------------------------------------+
+```
+
+#### `page`
+
+This is the main parameter responsible for displaying the contents of the current page.
+
+It receives a list containing the items you want to display.
+
+By default, its value is `None`, meaning the interface will display `EMPTY...` when no page contents are provided.
+
+**Example:**
+
+```python
+interface = Interface()
+
+page = [
+    "Terminal",
+    "ToolKit",
+    "DeyviiSWE",
+    "GitHub"
+]
+
+interface.display_page_interface(
+    title="My Title",
+    actual_page=2,
+    max_page=2,
+    page=page
+)
+```
+
+**Result:**
+
+```text
++--------------------------------------------+
+|                  My Title                  |
++--------------------------------------------+
+|                                            |
+| 0. Terminal                                |
+| 1. ToolKit                                 |
+| 2. DeyviiSWE                               |
+| 3. GitHub                                  |
+|                                            |
++--------------------------------------------+
+| 1 <- (prev)         2                      |
+|           (X) EXIT | (S) SELECT            |
++--------------------------------------------+
+```
+
+#### `view_only`
+
+Disables the selection functionality when set to `True`.
+
+This allows you to use the pagination system strictly for displaying information, without allowing the user to select items.
+
+The default value is `False`.
+
+**Example:**
+
+```python
+interface = Interface()
+
+page = [
+    "Terminal",
+    "ToolKit",
+    "DeyviiSWE",
+    "GitHub"
+]
+
+interface.display_page_interface(
+    title="My Title",
+    actual_page=2,
+    max_page=2,
+    page=page,
+    view_only=True
+)
+```
+
+**Result:**
+
+```text
++--------------------------------------------+
+|                  My Title                  |
++--------------------------------------------+
+|                                            |
+| 0. Terminal                                |
+| 1. ToolKit                                 |
+| 2. DeyviiSWE                               |
+| 3. GitHub                                  |
+|                                            |
++--------------------------------------------+
+| 1 <- (prev)         2                      |
+|                  (X) EXIT                  |
++--------------------------------------------+
+```
+
+#### `delete_enabled`
+
+Enables the delete functionality, providing an additional option to delete items from the displayed page.
+
+The default value is `False`.
+
+When enabled, the interface displays the delete command (`D`) in the navigation controls.
+
+**Example:**
+
+```python
+interface = Interface()
+
+page = [
+    "Terminal",
+    "ToolKit",
+    "DeyviiSWE",
+    "GitHub"
+]
+
+interface.display_page_interface(
+    title="My Title",
+    actual_page=2,
+    max_page=2,
+    page=page,
+    view_only=True,
+    delete_enabled=True
+)
+```
+
+**Result:**
+
+```text
++--------------------------------------------+
+|                  My Title                  |
++--------------------------------------------+
+|                                            |
+| 0. Terminal                                |
+| 1. ToolKit                                 |
+| 2. DeyviiSWE                               |
+| 3. GitHub                                  |
+|                                            |
++--------------------------------------------+
+| 1 <- (prev)         2                      |
+|           (X) EXIT | (D) DELETE            |
++--------------------------------------------+
+```
+
+### Summary
+
+| Parameter | Default | Description |
+|---|---|---|
+| `title` | Required | Title displayed at the top of the interface. |
+| `actual_page` | `0` | Current page number. |
+| `max_page` | Not specified | Maximum available page number. |
+| `page` | `None` | List containing the items displayed on the current page. |
+| `view_only` | `False` | Disables item selection. |
+| `delete_enabled` | `False` | Enables the delete option. |
+
