@@ -16,6 +16,9 @@ def get_option(max_option = 2, min_option = 0, text = "Option", allow_none_type 
     
     return option
 
-def divide_into_pages(_dict, page_size = 6):
+def divide_into_pages_dict(_dict, page_size = 6):
     items = list(_dict.items())
     return [dict(items[i:i+page_size]) for i in range(0, len(items), page_size)]
+
+def divide_into_pages_list(_list, page_size = 6):
+    return list(_list[i:i+page_size] for i in range(0, len(_list), page_size))
