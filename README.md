@@ -202,7 +202,7 @@ except ValueError:
 | `text` | `"Option"` | Custom input prompt. |
 | `allow_none_type` | `False` | Allows empty input to return `None`. |
 
-## `divide_into_pages() WILL BE UPDATED SOON`
+## `divide_into_pages_dict()`
 
 The `divide_into_pages()` function is a helper used by other functions within the interface class.
 
@@ -1060,3 +1060,200 @@ When you enter `d`, the program asks you to choose an item to delete. In this ex
 As you can see, `display_page_interface()` handles the visual representation, while the surrounding code is responsible for handling user input and managing the list.
 
 This separation allows you to customize the navigation logic according to your needs while keeping the interface itself reusable.
+
+## `display_graph()`
+
+The `display_graph()` function works similarly to `display_page_interface()`, but instead of displaying a simple list of items, it displays a graph representing their values.
+
+Each item must have a name and a numerical value, stored as a key-value pair in a dictionary.
+
+The navigation system used by this function is more optimized than the one used by `display_page_interface()`. Here, you only need to pass `pages` and `actual` as required parameters.
+
+The optional parameters are `prefix`, `view_only`, and `delete_enabled`.
+
+The `view_only` and `delete_enabled` parameters work exactly as they do in `display_page_interface()`, so we won't cover them again here.
+
+Their default values are:
+- `view_only=False`
+- `delete_enabled=True`
+
+### `pages`
+
+If you already have a dictionary containing item names and their corresponding numerical values, that's all you need!
+
+You can use the `divide_into_pages_dict(_dict)` function to automatically divide your dictionary into pages.
+
+Here's an example:
+
+```python
+from terminal_toolkit import Interface, space, get_option, divide_into_pages_dict
+
+interface = Interface()
+
+_dict = {
+    "Shop": 15,
+    "Steam": 45,
+    "Claude": 63,
+    "Market": 9,
+    "Keyboard": 27,
+    "Mouse": 18,
+    "Headset": 23,
+    "Magic Cube": 5,
+    "Horse": 100,
+}
+
+pages = divide_into_pages_dict(_dict)
+
+interface.display_graph(
+    pages=pages,
+    actual=0
+)
+```
+
+**Result:**
+
+```text
+       +
+63.00- |                     ||                                   
+       |                     ||                                   
+       |                     ||                                   
+       |                     ||                                   
+       |           ||        ||                                   
+42.00- |           ||        ||                                   
+       |           ||        ||                                   
+       |           ||        ||                                   
+       |           ||        ||                                   
+       |           ||        ||                   ||              
+21.00- |           ||        ||                   ||              
+       |   ||      ||        ||                   ||        ||    
+       |   ||      ||        ||                   ||        ||    
+       |   ||      ||        ||        ||         ||        ||    
+       |   ||      ||        ||        ||         ||        ||    
+       +----------------------------------------------------------+
+          Shop    Steam    Claude    Market    Keyboard    Mouse  
+
+       +-----------------------------------------------------+
+       |  | (X) EXIT | (S) SELECT | (D) DELETE | (next) -> 1 |
+       +-----------------------------------------------------+
+```
+
+#### `actual`
+
+Defines the current page index.
+
+The function uses this value to determine which page should be displayed and whether navigation to the previous or next page is available.
+
+**Example:**
+
+```python
+from terminal_toolkit import Interface, space, get_option, divide_into_pages_dict
+
+interface = Interface()
+
+_dict = {
+    "Shop": 15,
+    "Steam": 45,
+    "Claude": 63,
+    "Market": 9,
+    "Keyboard": 27,
+    "Mouse": 18,
+    "Headset": 23,
+    "Magic Cube": 5,
+    "Horse": 100,
+}
+
+pages = divide_into_pages_dict(_dict)
+
+interface.display_graph(
+    pages=pages,
+    actual=1
+)
+```
+
+**Result:**
+
+```text
+        +
+102.00- |                            ||    
+        |                            ||    
+        |                            ||    
+        |                            ||    
+        |                            ||    
+68.00-  |                            ||    
+        |                            ||    
+        |                            ||    
+        |                            ||    
+        |                            ||    
+34.00-  |                            ||    
+        |                            ||    
+        |    ||                      ||    
+        |    ||                      ||    
+        |    ||           ||         ||    
+        +----------------------------------+
+           Headset    Magic Cube    Horse  
+
+        +-----------------------------------------------------+
+        | 0 <- (prev) | (X) EXIT | (S) SELECT | (D) DELETE |  |
+        +-----------------------------------------------------+
+```
+
+### `prefix`
+
+The graph displays numerical values along its vertical axis. You can customize these values by adding a prefix.
+
+This is particularly useful when displaying currencies, such as Brazilian Real (`R$`) or British Pound (`£`).
+
+Here's an example using the British Pound:
+
+```python
+from terminal_toolkit import Interface, space, get_option, divide_into_pages_dict
+
+interface = Interface()
+
+_dict = {
+    "Shop": 15,
+    "Steam": 45,
+    "Claude": 63,
+    "Market": 9,
+    "Keyboard": 27,
+    "Mouse": 18,
+    "Headset": 23,
+    "Magic Cube": 5,
+    "Horse": 100,
+}
+
+pages = divide_into_pages_dict(_dict)
+
+interface.display_graph(
+    pages=pages,
+    actual=1,
+    prefix="£"
+)
+```
+
+**Result:**
+
+```text
+         +
+£102.00- |                            ||    
+         |                            ||    
+         |                            ||    
+         |                            ||    
+         |                            ||    
+£68.00-  |                            ||    
+         |                            ||    
+         |                            ||    
+         |                            ||    
+         |                            ||    
+£34.00-  |                            ||    
+         |                            ||    
+         |    ||                      ||    
+         |    ||                      ||    
+         |    ||           ||         ||    
+         +----------------------------------+
+            Headset    Magic Cube    Horse  
+
+         +-----------------------------------------------------+
+         | 0 <- (prev) | (X) EXIT | (S) SELECT | (D) DELETE |  |
+         +-----------------------------------------------------+
+```
